@@ -1,0 +1,32 @@
+#!/bin/bash
+
+CMD_NAME="nvimvm"
+STORAGE="$HOME/.local/share/nvimvm"
+BIN_PATH="$HOME/.local/bin/nvim"
+
+case $1 in
+	"install")
+		VERSION=$2
+		if [ -z "$VERSION" ]; then
+			echo "Please specific version"
+			exit 1
+		fi
+		DEST="$STORAGE/$VERSION"
+		mkdir -p "$DEST"
+		echo "Downloading Neovim $VERSION from Github..."
+		curl -L "https://github.com/neovim/neovim/releases/download/$VERSION/nvim-linux-x86_64.appimage" -o "$DEST/nvim"
+		echo "Downloaded to $DEST/nvim"
+		;;
+	"use")
+		VERSION=$2
+		if [ -f "$STORAGE/$VERSION/nvim" ]; then
+			ln -sf "$STORAGE/$VERSION/nvim" "$BIN_PATH"
+			echo "Switched to version $VERSION"
+		else
+			echo "Please use $CMD_NAME install to install this version of neovim first"
+		fi
+		;;
+	*)
+		echo "Usage: $CMD_NAME {install|use} [version]"
+		;;
+esac
